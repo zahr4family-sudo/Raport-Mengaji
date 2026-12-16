@@ -1,0 +1,13 @@
+{
+  "name": "rapor-sekolah-mengaji",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Konversi rekap Penilaian Hasil Mengaji (.docx) menjadi rapor Program Sekolah Mengaji per siswa",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
