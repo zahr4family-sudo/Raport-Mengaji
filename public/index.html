@@ -59,6 +59,11 @@ summary{cursor:pointer;font-weight:600}
 .rapor .ttd td{width:33%;padding:2px;vertical-align:bottom}
 .rapor .ttd td.sg{height:80px;vertical-align:middle}
 .rapor .ttd img{max-height:75px;max-width:90%}
+table.ck{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.ck th,.ck td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--ln)}
+.ck th:first-child,.ck td:first-child{text-align:left}
+.ck input{width:20px;height:20px;padding:0;accent-color:var(--ac);cursor:pointer}
+.ck input.au{opacity:.4}
 canvas.pad{display:block;width:100%;height:auto;max-width:480px;margin:6px 0;border:1px dashed var(--mu);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
 .rapor p{margin:3px 0}
 #printArea{display:none}
@@ -167,13 +172,13 @@ function vRapor(){
  const s=S.siswa[S.sel];
  const sel=`<select onchange="S.sel=+this.value;render()">${S.siswa.map((x,i)=>`<option value="${i}" ${i===S.sel?'selected':''}>${i+1}. ${esc(x.nama)}</option>`).join('')}</select>`;
  const opts=v=>`<option value="">Otomatis</option>${['SB','B','C','PB'].map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}`;
- const grp=(t,k,noteKey)=>`<details><summary>${t}</summary>${SEC[k].map((a,i)=>`<div class="rr"><span>${a}</span><select onchange="rset('${k}${i+1}',this.value)">${opts(s.r[k+(i+1)]||'')}</select></div>`).join('')}${noteKey?`<label class="f" style="margin-top:8px">Catatan guru<textarea oninput="nset('${noteKey}',this.value)">${esc(s.nt[noteKey]||'')}</textarea></label>`:''}</details>`;
+ const grp=(t,k,noteKey)=>`<details><summary>${t}</summary><table class="ck"><tr><th>Aspek</th><th>SB</th><th>B</th><th>C</th><th>PB</th></tr>${SEC[k].map((a,i)=>{const key=k+(i+1),v=rt(s,key),man=!!s.r[key];return `<tr><td>${a}</td>${['SB','B','C','PB'].map(x=>`<td><input type="checkbox" data-k="${key}" data-v="${x}" class="${man?'':'au'}" ${v===x?'checked':''} onclick="ck('${key}','${x}')" aria-label="${a}: ${x}"></td>`).join('')}</tr>`}).join('')}</table>${noteKey?`<label class="f" style="margin-top:8px">Catatan guru<textarea oninput="nset('${noteKey}',this.value)">${esc(s.nt[noteKey]||'')}</textarea></label>`:''}</details>`;
  $('main').innerHTML=`<div class="split"><div class="ed card">
   <div class="row"><button class="btn o" onclick="mv(-1)" aria-label="Sebelumnya">‹</button>${sel}<button class="btn o" onclick="mv(1)" aria-label="Berikutnya">›</button></div>
   <label class="f">NIS / NISN<input value="${esc(s.nis)}" oninput="fset('nis',this.value)"></label>
   <label class="f">Target hafalan<input value="${esc(s.tgt)}" oninput="fset('tgt',this.value)" placeholder="mis. Juz 30 (An-Naba–Al-Insyiqaq)"></label>
   <label class="f">Hafalan yang dicapai<input value="${esc(s.cap)}" oninput="fset('cap',this.value)" placeholder="mis. Surat Al-Insyiqaq"></label>
-  <p style="margin:0;color:var(--mu);font-size:13px">Predikat SB/B/C/PB terisi otomatis dari nilai (≥90 SB, ≥80 B, ≥70 C, selebihnya PB). Ubah per aspek bila perlu.</p>
+  <p style="margin:0;color:var(--mu);font-size:13px">Predikat SB/B/C/PB terisi otomatis dari nilai (≥90 SB, ≥80 B, ≥70 C, selebihnya PB). Centang kotak untuk mengubah per aspek (kotak redup = otomatis dari nilai). Klik centang yang sama untuk kembali ke otomatis.</p>
   ${grp('C. Baca Al-Qur’an','c','c')}${grp('D. Tulis Al-Qur’an','d','d')}${grp('E. Hafalan','e','e')}${grp('F. Karakter religius','f','f')}
   <details><summary>I. Tanda tangan orang tua/wali</summary>${padBox('po','Orang tua/wali')}</details>
   <label class="f">Deskripsi perkembangan<textarea id="nar" oninput="fset('narasi',this.value)">${esc(s.narasi)}</textarea></label>
@@ -191,6 +196,7 @@ const pv=()=>{const e=$('pv');if(e)e.innerHTML=rapor(S.siswa[S.sel])};
 const ch=()=>{save();pv();schedPrint()};
 const fset=(k,v)=>{S.siswa[S.sel][k]=v;ch()};
 const nset=(k,v)=>{S.siswa[S.sel].nt[k]=v;ch()};
+function ck(key,x){const s=S.siswa[S.sel];if(s.r[key]===x)delete s.r[key];else s.r[key]=x;const v=rt(s,key),man=!!s.r[key];document.querySelectorAll(`[data-k="${key}"]`).forEach(e=>{e.checked=e.dataset.v===v;e.className=man?'':'au'});ch()}
 const rset=(k,v)=>{const r=S.siswa[S.sel].r;if(v)r[k]=v;else delete r[k];ch()};
 const kset=(i,v)=>{S.siswa[S.sel].rek[i]=v;ch()};
 const mv=d=>{S.sel=(S.sel+d+S.siswa.length)%S.siswa.length;render()};
