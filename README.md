@@ -9,6 +9,7 @@ Rapor Program Sekolah Mengaji Kab. Bandung.
 - Input nilai Bacaan, Menulis, Hafalan; Jumlah, Nilai, dan Nilai Rapor dihitung otomatis.
 - Predikat SB/B/C/PB otomatis dari nilai (>=90 SB, >=80 B, >=70 C, selainnya PB), bisa diubah per aspek.
 - Rapor A-I per siswa, cetak semua siswa atau satu siswa, simpan sebagai PDF lewat dialog cetak peramban.
+- Tanda tangan guru ngaji, kepala sekolah (tab Identitas sekolah) dan orang tua/wali (per siswa): gambar langsung atau unggah foto.
 - Data tersimpan di peramban (localStorage), tidak dikirim ke server mana pun.
 
 ## Struktur

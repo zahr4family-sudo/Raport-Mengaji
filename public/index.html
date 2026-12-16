@@ -56,8 +56,10 @@ summary{cursor:pointer;font-weight:600}
 .rapor .id td{padding:1px 4px;border:0}
 .rapor .id td:first-child{width:190px}
 .rapor .ttd{text-align:center}
-.rapor .ttd td{width:33%;padding-top:2px;height:90px;vertical-align:top}
-.rapor .ttd tr+tr td{height:auto;vertical-align:bottom}
+.rapor .ttd td{width:33%;padding:2px;vertical-align:bottom}
+.rapor .ttd td.sg{height:80px;vertical-align:middle}
+.rapor .ttd img{max-height:75px;max-width:90%}
+canvas.pad{display:block;width:100%;height:auto;max-width:480px;margin:6px 0;border:1px dashed var(--mu);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
 .rapor p{margin:3px 0}
 #printArea{display:none}
 @media print{
@@ -85,8 +87,8 @@ summary{cursor:pointer;font-weight:600}
 <script>
 const KEY='rapor-mengaji-v1';
 const NAMA=["AKBAR CAESAR NURPALAH","ANGGI SAPUTRA JAYA","ANUGRAH FEBRIAN SUTISNA","ARSYLA RAHMADANI","AZAM ABDILAH FRATAMA","BUKHORI DWI AL-JABIR","DEAN ABDULLAH GUMILANG","DICKY ALBY RAMDHANI","DIKA HIDAYAT","ERINA PUTRI FITRIANSYAH","FATHAN ALGHIFARI JUANDA","FELISYA SALWA AGISA","GILANG RAMADHAN","HAFIZH PRATAYA","JAHIRA SRI LESTARI","KETRINA MELINDA SAPUTRI","MAELANY SEPTIANI","MAHIRA QAIREEN ADZKIA HENDRIYANA","MOCH RAFA ALFARIZI SELAMET","MUHAMAD REVA ALGHIPARI","MUHAMMAD ALI PASHA","MUHAMMAD GUGUN GUMELAR","NAUFAL NAZHIR AHNAF","NAURA ATTAYA ZAHIRA KANIYA","RAISYA FARIDA NURIRAWAN","SALSA NABILA","TRISHA NES AQUELLA","MUHARAM DWI ALDI","LESTINA"];
-const mk=n=>({nama:n,nis:'',b:'',m:'',h:'',tgt:'',cap:'',r:{},nt:{c:'',d:'',e:''},narasi:'',rek:[false,false,false,false]});
-let S={meta:{sekolah:'SDN NAGREG 05',guru:'ABDUL MUID',kelas:'VI',semester:'Ganjil',tahun:'2026-2027',bulan:'Desember',jenjang:'SD',hari:'',tempat:'',frek:'1 kali/minggu atau lebih',kepsek:'AEP SUDRAJAT, S.Pd.,M.M',nipKepsek:'19690513 199703 1 006',nipGuru:'',tgl:'Nagreg, 10 Desember 2026'},siswa:NAMA.map(mk),sel:0,scope:'all',tab:'rekap'};
+const mk=n=>({nama:n,nis:'',b:'',m:'',h:'',tgt:'',cap:'',r:{},nt:{c:'',d:'',e:''},narasi:'',ttd:'',rek:[false,false,false,false]});
+let S={meta:{sekolah:'SDN NAGREG 05',guru:'ABDUL MUID',kelas:'VI',semester:'Ganjil',tahun:'2026-2027',bulan:'Desember',jenjang:'SD',hari:'',tempat:'',frek:'1 kali/minggu atau lebih',kepsek:'AEP SUDRAJAT, S.Pd.,M.M',nipKepsek:'19690513 199703 1 006',nipGuru:'',tgl:'Nagreg, 10 Desember 2026'},siswa:NAMA.map(mk),sig:{guru:'',kepsek:''},sel:0,scope:'all',tab:'rekap'};
 try{const x=localStorage.getItem(KEY);if(x){const o=JSON.parse(x);if(o&&o.siswa&&o.siswa.length)S=Object.assign(S,o)}}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -112,6 +114,7 @@ function tabel(title,k,note,s){
  return `<h3>${title}</h3><table class="t"><tr><th>Aspek yang Dinilai</th><th>SB</th><th>B</th><th>C</th><th>PB</th><th>Catatan Guru</th></tr>`+
  arr.map((a,i)=>{const v=rt(s,k+(i+1));return `<tr><td>${a}</td>${['SB','B','C','PB'].map(x=>`<td class="c">${v===x?'✓':''}</td>`).join('')}${i?'':`<td rowspan="${arr.length}">${esc(note)}</td>`}</tr>`}).join('')+`</table>`;
 }
+const sg=v=>`<td class="sg">${v?`<img src="${v}" alt="Tanda tangan">`:''}</td>`;
 function rapor(s){
  const m=S.meta,c=calc(s);
  const id=(a,b)=>`<tr><td>${a}</td><td>: ${esc(b)}</td></tr>`;
@@ -128,7 +131,7 @@ ${tabel('F. Perkembangan Karakter Religius','f',(s.nt.f||''),s)}
 <p style="font-size:10pt">Nilai bulan ${esc(m.bulan)}: Bacaan ${esc(s.b)}, Menulis ${esc(s.m)}, Hafalan ${esc(s.h)}${c.r!==''?` — Nilai Rapor ${c.r} (${P[pred(c.r)]})`:''}</p>
 <p style="min-height:60pt">${esc(s.narasi).replace(/\n/g,'<br>')}</p>
 <h3>H. Rekomendasi Tindak Lanjut</h3>${REK.map((x,i)=>`<p>${s.rek[i]?'☑':'☐'} ${x}</p>`).join('')}
-<h3>I. Pengesahan</h3><table class="ttd"><tr><td>Guru Ngaji,</td><td>Kepala Sekolah,</td><td>Orang Tua/Wali,</td></tr><tr><td>${esc(m.guru)}<br>${m.nipGuru?'NIP. '+esc(m.nipGuru):''}</td><td>${esc(m.kepsek)}<br>${m.nipKepsek?'NIP. '+esc(m.nipKepsek):''}</td><td>……………………</td></tr></table>
+<h3>I. Pengesahan</h3><table class="ttd"><tr><td>Guru Ngaji,</td><td>Kepala Sekolah,</td><td>Orang Tua/Wali,</td></tr><tr>${sg(S.sig.guru)}${sg(S.sig.kepsek)}${sg(s.ttd)}</tr><tr><td>${esc(m.guru)}<br>${m.nipGuru?'NIP. '+esc(m.nipGuru):''}</td><td>${esc(m.kepsek)}<br>${m.nipKepsek?'NIP. '+esc(m.nipKepsek):''}</td><td>……………………</td></tr></table>
 <p style="text-align:center">${esc(m.tgl)}</p>
 <p style="font-size:10pt;margin-top:10px">Catatan: Rapor Sekolah Mengaji ini merupakan laporan pendamping rapor pendidikan formal dan digunakan sebagai bahan monitoring serta evaluasi Program Sekolah Mengaji di satuan pendidikan.</p></section>`;
 }
@@ -157,7 +160,7 @@ function open_(i){S.sel=i;S.tab='rapor';render()}
 
 function vSet(){
  const f=[['sekolah','Satuan pendidikan'],['jenjang','Jenjang (SD/SMP)'],['kelas','Kelas'],['semester','Semester'],['tahun','Tahun pelajaran'],['bulan','Bulan penilaian'],['guru','Nama guru ngaji'],['nipGuru','NIP guru ngaji (opsional)'],['hari','Hari/jam pelaksanaan'],['tempat','Tempat kegiatan'],['frek','Frekuensi kegiatan'],['kepsek','Nama kepala sekolah'],['nipKepsek','NIP kepala sekolah'],['tgl','Tempat, tanggal pengesahan']];
- $('main').innerHTML=`<div class="card"><p class="msg">Data ini diambil dari file .docx dan dipakai di semua rapor. Perubahan tersimpan otomatis di peramban ini.</p><div class="grid">${f.map(([k,l])=>`<label class="f">${l}<input value="${esc(S.meta[k])}" oninput="S.meta['${k}']=this.value;save();schedPrint()"></label>`).join('')}</div></div>`;
+ $('main').innerHTML=`<div class="card"><p class="msg">Data ini diambil dari file .docx dan dipakai di semua rapor. Perubahan tersimpan otomatis di peramban ini.</p><div class="grid">${f.map(([k,l])=>`<label class="f">${l}<input value="${esc(S.meta[k])}" oninput="S.meta['${k}']=this.value;save();schedPrint()"></label>`).join('')}</div></div><div class="card" style="margin-top:14px"><p class="msg">Tanda tangan guru ngaji dan kepala sekolah: gambar langsung dengan jari atau mouse, atau unggah foto tanda tangan. Tersimpan di peramban ini dan dipakai di semua rapor.</p><div class="grid">${padBox('pg','Guru Ngaji')}${padBox('pk','Kepala Sekolah')}</div></div>`;pad('pg',()=>S.sig.guru,SET.pg);pad('pk',()=>S.sig.kepsek,SET.pk);
 }
 
 function vRapor(){
@@ -172,6 +175,7 @@ function vRapor(){
   <label class="f">Hafalan yang dicapai<input value="${esc(s.cap)}" oninput="fset('cap',this.value)" placeholder="mis. Surat Al-Insyiqaq"></label>
   <p style="margin:0;color:var(--mu);font-size:13px">Predikat SB/B/C/PB terisi otomatis dari nilai (≥90 SB, ≥80 B, ≥70 C, selebihnya PB). Ubah per aspek bila perlu.</p>
   ${grp('C. Baca Al-Qur’an','c','c')}${grp('D. Tulis Al-Qur’an','d','d')}${grp('E. Hafalan','e','e')}${grp('F. Karakter religius','f','f')}
+  <details><summary>I. Tanda tangan orang tua/wali</summary>${padBox('po','Orang tua/wali')}</details>
   <label class="f">Deskripsi perkembangan<textarea id="nar" oninput="fset('narasi',this.value)">${esc(s.narasi)}</textarea></label>
   <button class="btn o" onclick="auto()">Isi deskripsi dan rekomendasi dari nilai</button>
   <div><b>Rekomendasi tindak lanjut</b>${REK.map((x,i)=>`<label class="row" style="margin-top:6px"><input type="checkbox" style="width:auto" ${s.rek[i]?'checked':''} onchange="kset(${i},this.checked)">${x}</label>`).join('')}</div>
@@ -181,7 +185,7 @@ function vRapor(){
   <label class="row"><input type="radio" style="width:auto" name="sc" ${S.scope==='one'?'checked':''} onchange="S.scope='one';buildPrint()">Siswa ini saja</label></div>
   <p style="margin:6px 0 0;color:var(--mu);font-size:13px">Klik <b>Cetak / Simpan PDF</b> di bagian atas, lalu pilih "Simpan sebagai PDF" pada dialog cetak. Setiap siswa dicetak dalam satu rapor, dipisah per halaman.</p></div>
   <div class="pv" id="pv"></div></div></div>`;
- pv();
+ pv();pad('po',()=>S.siswa[S.sel].ttd,SET.po);
 }
 const pv=()=>{const e=$('pv');if(e)e.innerHTML=rapor(S.siswa[S.sel])};
 const ch=()=>{save();pv();schedPrint()};
@@ -200,6 +204,22 @@ function auto(){
  save();render();
 }
 function alert_(t){const m=$('pv');if(m)m.insertAdjacentHTML('afterbegin',`<p class="msg">${t}</p>`)}
+
+/* ---------- Tanda tangan ---------- */
+const SET={pg:v=>{S.sig.guru=v;save();schedPrint();pv()},pk:v=>{S.sig.kepsek=v;save();schedPrint();pv()},po:v=>{S.siswa[S.sel].ttd=v;ch()}};
+const padBox=(id,l)=>`<div><b>${l}</b><canvas id="${id}" class="pad" width="480" height="180"></canvas><div class="row"><button class="btn o" onclick="padClear('${id}')">Hapus</button><label class="btn o">Unggah gambar<input type="file" accept="image/*" hidden onchange="padFile('${id}',this.files[0]);this.value=''"></label></div></div>`;
+function pad(id,get,set){
+ const c=$(id),x=c.getContext('2d');x.lineWidth=2.5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';
+ const v=get();if(v){const im=new Image();im.onload=()=>x.drawImage(im,0,0,c.width,c.height);im.src=v}
+ let d=false;
+ const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);x.lineTo(a+.1,b+.1);x.stroke();e.preventDefault()};
+ c.onpointermove=e=>{if(!d)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke()};
+ const end=()=>{if(!d)return;d=false;set(c.toDataURL('image/png'))};
+ c.onpointerup=end;c.onpointercancel=end;
+}
+function padClear(id){const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height);SET[id]('')}
+function padFile(id,f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=$(id),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/im.width,c.height/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);SET[id](c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(f)}
 
 /* ---------- Unggah .docx ---------- */
 async function parseDocx(file){
