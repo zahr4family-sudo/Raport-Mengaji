@@ -19,6 +19,7 @@ nav{display:flex;gap:4px}
 nav button{border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
 nav button.on{background:var(--ac2);color:var(--ac);font-weight:600}
 .sp{flex:1}
+a.btn{text-decoration:none}
 button,.btn{font:inherit;cursor:pointer}
 .btn{display:inline-block;border:1px solid var(--ac);background:var(--ac);color:#fff;padding:7px 14px;border-radius:8px}
 .btn.o{background:none;color:var(--ac)}
@@ -82,6 +83,7 @@ canvas.pad{display:block;width:100%;height:auto;max-width:480px;margin:6px 0;bor
  <h1>Rapor Program Sekolah Mengaji</h1>
  <nav id="nav"></nav>
  <span class="sp"></span>
+ <a class="btn o" href="template/Template_Rekap_Penilaian_Mengaji.docx" download>Unduh template .docx</a>
  <label class="btn o">Unggah rekap .docx<input id="up" type="file" accept=".docx" hidden></label>
  <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
 </header>
@@ -248,7 +250,7 @@ async function parseDocx(file){
  const tg=all.find(x=>/,\s*\d/.test(x)&&!/NIP/i.test(x));if(tg)meta.tgl=tg;
  const kp=all.find(x=>/NIP/i.test(x));if(kp){const p=kp.split(/NIP\.?/i);meta.kepsek=p[0].trim();meta.nipKepsek=(p[1]||'').trim()}
  const last=(T[2]||[]).slice(-1)[0]||[];const gr=last.filter(Boolean).pop();if(gr&&!/NIP/i.test(gr))meta.guru=meta.guru||gr;
- if(!siswa.length)throw new Error('Daftar peserta didik tidak ditemukan di file.');
+ if(!siswa.length)throw new Error('Belum ada nama peserta didik pada kolom Nama. Isi nama siswa di file, atau unduh template terlebih dahulu.');
  return{meta,siswa};
 }
 $('up').addEventListener('change',async e=>{

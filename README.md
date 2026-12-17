@@ -5,6 +5,7 @@ Aplikasi web statis (satu file HTML, tanpa build) untuk mengubah rekap
 Rapor Program Sekolah Mengaji Kab. Bandung.
 
 ## Fitur
+- Tombol **Unduh template .docx**: template rekap kosong yang sudah sesuai format pembaca file.
 - Unggah rekap `.docx`: identitas sekolah, guru, kelas, semester, daftar siswa, dan nilai (jika sudah terisi) terbaca otomatis.
 - Input nilai Bacaan, Menulis, Hafalan; Jumlah, Nilai, dan Nilai Rapor dihitung otomatis.
 - Predikat SB/B/C/PB otomatis dari nilai (>=90 SB, >=80 B, >=70 C, selainnya PB), bisa diubah per aspek.
@@ -16,6 +17,7 @@ Rapor Program Sekolah Mengaji Kab. Bandung.
 ```
 public/index.html   aplikasi
 public/_headers     header keamanan
+public/template/    template rekap .docx (diunduh lewat tombol "Unduh template .docx")
 wrangler.jsonc      konfigurasi Cloudflare
 ```
 Library JSZip dimuat dari cdnjs, jadi pengguna perlu koneksi internet saat membuka aplikasi.
