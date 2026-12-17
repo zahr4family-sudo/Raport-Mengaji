@@ -17,7 +17,7 @@ Rapor Program Sekolah Mengaji Kab. Bandung.
 ```
 public/index.html   aplikasi
 public/_headers     header keamanan
-public/template/    template rekap .docx (diunduh lewat tombol "Unduh template .docx")
+public/template/    salinan template rekap .docx (tombol "Unduh template .docx" memakai salinan yang tertanam di index.html)
 wrangler.jsonc      konfigurasi Cloudflare
 ```
 Library JSZip dimuat dari cdnjs, jadi pengguna perlu koneksi internet saat membuka aplikasi.
