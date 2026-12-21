@@ -6,7 +6,7 @@ Rapor Program Sekolah Mengaji Kab. Bandung.
 
 ## Fitur
 - Tombol **Unduh template .docx**: template rekap kosong yang sudah sesuai format pembaca file.
-- Unggah rekap `.docx`: identitas sekolah, guru, kelas, semester, daftar siswa, dan nilai (jika sudah terisi) terbaca otomatis.
+- Unggah rekap `.docx`: identitas sekolah, jenjang, guru, hari/jam, tempat, frekuensi, kelas, semester, daftar siswa, NIS/NISN, nilai, karakter, target dan capaian hafalan, serta deskripsi (jika sudah terisi) terbaca otomatis. File rekap lama (8 kolom) tetap didukung.
 - Input nilai Bacaan, Menulis, Hafalan; Jumlah, Nilai, dan Nilai Rapor dihitung otomatis.
 - Predikat SB/B/C/PB otomatis dari nilai (>=90 SB, >=80 B, >=70 C, selainnya PB), bisa diubah per aspek.
 - Rapor A-I per siswa, cetak semua siswa atau satu siswa, simpan sebagai PDF lewat dialog cetak peramban.
