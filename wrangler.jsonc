@@ -1,8 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rapor-sekolah-mengaji",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "PROMO", "id": "dc2fd8a1c65b461e9489acc2c3e7c987" }
+  ]
 }

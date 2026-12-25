@@ -68,10 +68,18 @@ table.ck{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 canvas.pad{display:block;width:100%;height:auto;max-width:480px;margin:6px 0;border:1px dashed var(--mu);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
 .rapor p{margin:3px 0}
 #printArea{display:none}
+.promo{display:flex;gap:12px;flex-wrap:wrap;max-width:1400px;margin:12px auto 0;padding:0 20px}
+.pc{position:relative;flex:1 1 300px;display:flex;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:10px;padding:10px 40px 10px 12px}
+.pc img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.pc p{margin:0;font-size:13px;color:var(--mu)}
+.pc .tag{font-size:11px;border:1px solid var(--ln);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--mu)}
+.pc .go{margin-left:auto;white-space:nowrap;text-decoration:none}
+.pc .x{position:absolute;top:2px;right:6px;border:0;background:none;color:var(--mu);font-size:20px;line-height:1;cursor:pointer;padding:4px}
+#promoBottom{padding-bottom:24px}
 @media print{
  @page{size:A4;margin:12mm}
  body{background:#fff}
- header,main{display:none!important}
+ header,main,#promoTop,#promoBottom{display:none!important}
  #printArea{display:block}
  #printArea .rapor{width:auto;margin:0;padding:0;page-break-after:always}
  #printArea .rapor:last-child{page-break-after:auto}
@@ -87,15 +95,17 @@ canvas.pad{display:block;width:100%;height:auto;max-width:480px;margin:6px 0;bor
  <label class="btn o">Unggah rekap .docx<input id="up" type="file" accept=".docx" hidden></label>
  <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
 </header>
+<div id="promoTop"></div>
 <main id="main"></main>
+<div id="promoBottom"></div>
 <div id="printArea"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const KEY='rapor-mengaji-v1';
-const NAMA=["AKBAR CAESAR NURPALAH","ANGGI SAPUTRA JAYA","ANUGRAH FEBRIAN SUTISNA","ARSYLA RAHMADANI","AZAM ABDILAH FRATAMA","BUKHORI DWI AL-JABIR","DEAN ABDULLAH GUMILANG","DICKY ALBY RAMDHANI","DIKA HIDAYAT","ERINA PUTRI FITRIANSYAH","FATHAN ALGHIFARI JUANDA","FELISYA SALWA AGISA","GILANG RAMADHAN","HAFIZH PRATAYA","JAHIRA SRI LESTARI","KETRINA MELINDA SAPUTRI","MAELANY SEPTIANI","MAHIRA QAIREEN ADZKIA HENDRIYANA","MOCH RAFA ALFARIZI SELAMET","MUHAMAD REVA ALGHIPARI","MUHAMMAD ALI PASHA","MUHAMMAD GUGUN GUMELAR","NAUFAL NAZHIR AHNAF","NAURA ATTAYA ZAHIRA KANIYA","RAISYA FARIDA NURIRAWAN","SALSA NABILA","TRISHA NES AQUELLA","MUHARAM DWI ALDI","LESTINA"];
+const NAMA=[];
 const mk=n=>({nama:n,nis:'',b:'',m:'',h:'',tgt:'',cap:'',r:{},nt:{c:'',d:'',e:''},narasi:'',ttd:'',rek:[false,false,false,false]});
-let S={meta:{sekolah:'SDN NAGREG 05',guru:'ABDUL MUID',kelas:'VI',semester:'Ganjil',tahun:'2026-2027',bulan:'Desember',jenjang:'SD',hari:'',tempat:'',frek:'1 kali/minggu atau lebih',kepsek:'AEP SUDRAJAT, S.Pd.,M.M',nipKepsek:'19690513 199703 1 006',nipGuru:'',tgl:'Nagreg, 10 Desember 2026'},siswa:NAMA.map(mk),sig:{guru:'',kepsek:''},sel:0,scope:'all',tab:'rekap'};
+let S={meta:{sekolah:'',guru:'',kelas:'',semester:'Ganjil',tahun:'',bulan:'',jenjang:'SD',hari:'',tempat:'',frek:'1 kali/minggu atau lebih',kepsek:'',nipKepsek:'',nipGuru:'',tgl:''},siswa:[],sig:{guru:'',kepsek:''},sel:0,scope:'all',tab:'rekap'};
 try{const x=localStorage.getItem(KEY);if(x){const o=JSON.parse(x);if(o&&o.siswa&&o.siswa.length)S=Object.assign(S,o)}}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -155,10 +165,11 @@ function go(t){S.tab=t;render()}
 function render(){nav();({rekap:vRekap,rapor:vRapor,set:vSet})[S.tab]();buildPrint()}
 
 function vRekap(){
+ if(!S.siswa.length){$('main').innerHTML=EMPTY();return}
  $('main').innerHTML=`<p class="msg" id="msg">${esc(S.meta.sekolah)} · Kelas ${esc(S.meta.kelas)} · Semester ${esc(S.meta.semester)} ${esc(S.meta.tahun)} · Bulan ${esc(S.meta.bulan)}. Isi nilai 0–100; Jumlah, Nilai, dan Nilai Rapor dihitung otomatis (Nilai Rapor = rata-rata dibulatkan).</p>
  <div class="card wrap"><table class="rk"><tr><th>No</th><th>Nama peserta didik</th><th>Bacaan</th><th>Menulis</th><th>Hafalan</th><th>Jumlah</th><th>Nilai</th><th>Nilai rapor</th><th></th></tr>
  ${S.siswa.map((s,i)=>`<tr><td class="n">${i+1}</td><td>${esc(s.nama)}</td>${['b','m','h'].map(k=>`<td><input class="sc" type="number" min="0" max="100" inputmode="decimal" value="${esc(s[k])}" oninput="sc(${i},'${k}',this.value)"></td>`).join('')}<td id="j${i}"></td><td id="n${i}"></td><td id="r${i}"></td><td><button class="btn o" onclick="open_(${i})">Buka rapor</button></td></tr>`).join('')}
- </table></div>`;
+ </table></div>${ADD()}`;
  S.siswa.forEach((_,i)=>upd(i));
 }
 function upd(i){const c=calc(S.siswa[i]);if(!$('j'+i))return;$('j'+i).textContent=c.j;$('n'+i).textContent=c.n;$('r'+i).textContent=c.r===''?'':`${c.r} (${pred(c.r)})`}
@@ -171,6 +182,8 @@ function vSet(){
 }
 
 function vRapor(){
+ if(!S.siswa.length){$('main').innerHTML='<p class="msg">Belum ada peserta didik. Tambahkan atau unggah rekap di tab Rekap nilai.</p>';return}
+ if(S.sel>=S.siswa.length)S.sel=0;
  const s=S.siswa[S.sel];
  const sel=`<select onchange="S.sel=+this.value;render()">${S.siswa.map((x,i)=>`<option value="${i}" ${i===S.sel?'selected':''}>${i+1}. ${esc(x.nama)}</option>`).join('')}</select>`;
  const opts=v=>`<option value="">Otomatis</option>${['SB','B','C','PB'].map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}`;
@@ -221,6 +234,11 @@ async function dlTemplate(){
  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:blob});return}}}catch(e){if(e&&e.code==='declined')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+
+/* ---------- Data kosong dan tambah siswa ---------- */
+const ADD=()=>`<div class="card" style="margin-top:14px"><div class="row"><input id="newName" placeholder="Tambah peserta didik: ketik nama lalu klik Tambah" onkeydown="if(event.key==='Enter')addS()"><button class="btn" onclick="addS()">Tambah</button></div></div>`;
+const EMPTY=()=>`<p class="msg">Belum ada data peserta didik. Klik <b>Unduh template .docx</b>, isi, lalu <b>Unggah rekap .docx</b>. Atau tambahkan siswa satu per satu di bawah.</p>`+ADD();
+function addS(){const e=$('newName'),v=e.value.trim();if(!v)return;S.siswa.push(mk(v.toUpperCase()));save();vRekap();buildPrint();setTimeout(()=>{const n=$('newName');if(n)n.focus()},0)}
 
 /* ---------- Tanda tangan ---------- */
 const SET={pg:v=>{S.sig.guru=v;save();schedPrint();pv()},pk:v=>{S.sig.kepsek=v;save();schedPrint();pv()},po:v=>{S.siswa[S.sel].ttd=v;ch()}};
@@ -291,6 +309,19 @@ $('up').addEventListener('change',async e=>{
  e.target.value='';
 });
 render();
+
+/* ---------- Slot iklan/promo (diatur dari /admin.html) ---------- */
+async function loadPromo(){
+ let c=null;
+ for(const u of ['/api/promo','promo.json']){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){c=await r.json();break}}catch(e){}}
+ if(!c||c.tampil===false||!Array.isArray(c.promos))return;
+ const today=new Date().toISOString().slice(0,10);
+ const ok=p=>p&&p.aktif!==false&&/^https?:\/\//i.test(p.url||'')&&(!p.mulai||p.mulai<=today)&&(!p.selesai||p.selesai>=today);
+ const link=p=>{if(c.utm===false)return p.url;try{const x=new URL(p.url);if(!x.searchParams.has('utm_source')){x.searchParams.set('utm_source','rapor-mengaji');x.searchParams.set('utm_medium','promo');x.searchParams.set('utm_campaign',String(p.id||'promo'))}return x.href}catch(e){return p.url}};
+ const card=p=>`<div class="pc">${/^https?:\/\//i.test(p.gambar||'')?`<img src="${esc(p.gambar)}" alt="" referrerpolicy="no-referrer">`:''}<div><span class="tag">Iklan</span><b>${esc(p.judul)}</b><p>${esc(p.teks)}</p></div><a class="btn go" href="${esc(link(p))}" target="_blank" rel="noopener noreferrer sponsored">${esc(p.tombol||'Lihat')}</a><button class="x" aria-label="Tutup iklan" onclick="this.closest('.pc').remove()">×</button></div>`;
+ [['atas','promoTop'],['bawah','promoBottom']].forEach(([slot,id])=>{const l=c.promos.filter(p=>ok(p)&&p.slot===slot).slice(0,3);$(id).innerHTML=l.length?`<div class="promo">${l.map(card).join('')}</div>`:''});
+}
+loadPromo();
 </script>
 </body>
 </html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Panel Admin Promo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f3;--sf:#fff;--tx:#1d2a24;--mu:#5d6b63;--ln:#d5ddd7;--ac:#1f6b4f;--ac2:#e3f0ea;--wr:#a4491f}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--sf:#1d2521;--tx:#e6ece8;--mu:#9aa8a0;--ln:#33403a;--ac:#5cc49b;--ac2:#23382f;--wr:#e8906a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px}h1{font-size:20px;margin:0 0 4px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:14px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 9px;width:100%}
+textarea{min-height:60px;resize:vertical}label.f{display:block;font-size:13px;color:var(--mu)}label.f>*{margin-top:3px;color:var(--tx)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--ac);background:var(--ac);color:#fff;padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.btn.o{background:none;color:var(--ac)}.btn.d{border-color:var(--wr);color:var(--wr);background:none}
+.msg{padding:10px 14px;border-radius:8px;background:var(--ac2);margin:0 0 14px}.msg.e{background:#a4491f22;color:var(--wr)}
+.ck{display:flex;gap:8px;align-items:center}.ck input{width:auto}
+.pc{display:flex;gap:12px;align-items:center;border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:8px;padding:10px 12px;margin-top:12px;background:var(--sf)}
+.pc img{width:56px;height:56px;object-fit:cover;border-radius:6px}.pc p{margin:0;font-size:13px;color:var(--mu)}.tag{font-size:11px;border:1px solid var(--ln);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--mu)}
+.pc .go{margin-left:auto;background:var(--ac);color:#fff;padding:6px 12px;border-radius:8px;white-space:nowrap}
+.hide{display:none}
+</style></head><body><main>
+<h1>Panel Admin Promo</h1>
+<p style="color:var(--mu);margin:0 0 16px">Atur iklan atau promo produk Anda yang tampil di aplikasi Rapor Sekolah Mengaji. Perubahan langsung berlaku untuk semua pengunjung setelah disimpan.</p>
+<div id="msg" class="msg hide"></div>
+<section id="login" class="card"><label class="f">Kata sandi admin<input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')masuk()"></label>
+<div class="row" style="margin-top:12px"><button class="btn" onclick="masuk()">Masuk</button><a href="/" style="color:var(--ac)">Kembali ke aplikasi</a></div></section>
+<section id="ed" class="hide">
+ <div class="card"><div class="row"><label class="ck"><input type="checkbox" id="tampil" onchange="C.tampil=this.checked"> Tampilkan semua iklan</label>
+ <label class="ck"><input type="checkbox" id="utm" onchange="C.utm=this.checked"> Tambahkan UTM otomatis ke link (untuk melacak klik di analitik Anda)</label></div></div>
+ <div id="list"></div>
+ <div class="row"><button class="btn o" onclick="tambah()">+ Tambah promo</button><button class="btn" onclick="simpan()">Simpan ke server</button>
+ <button class="btn o" onclick="unduh()">Unduh promo.json</button><label class="btn o">Muat promo.json<input type="file" accept=".json" hidden onchange="muat(this.files[0]);this.value=''"></label></div>
+ <p style="color:var(--mu);font-size:13px">Iklan tidak pernah ditampilkan di lembar rapor yang dicetak. Maksimal 10 promo, 3 tampil per slot. Gambar dimuat dari alamat luar, sebaiknya dari situs Anda sendiri.</p>
+</section>
+<script>
+let C={v:1,tampil:true,utm:true,promos:[]},PW='';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function say(t,e){const m=$('msg');m.textContent=t;m.className='msg'+(e?' e':'');}
+async function masuk(){
+ PW=$('pw').value;
+ try{const r=await fetch('/api/login',{method:'POST',headers:{Authorization:'Bearer '+PW}});
+  if(!r.ok){say('Kata sandi salah atau backend belum disiapkan (lihat README).',1);return}
+  const c=await (await fetch('/api/promo',{cache:'no-cache'})).json();C=Object.assign({v:1,tampil:true,utm:true,promos:[]},c);
+  $('login').classList.add('hide');$('ed').classList.remove('hide');say('Berhasil masuk.');draw();
+ }catch(e){say('Tidak bisa menghubungi server: '+e.message,1)}
+}
+function draw(){
+ $('tampil').checked=C.tampil!==false;$('utm').checked=C.utm!==false;
+ $('list').innerHTML=C.promos.length?C.promos.map((p,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><label class="ck"><input type="checkbox" ${p.aktif!==false?'checked':''} onchange="up(${i},'aktif',this.checked)"> <b>Aktif</b></label><button class="btn d" onclick="hapus(${i})">Hapus</button></div>
+ <div class="g" style="margin-top:10px">
+ <label class="f">Judul<input maxlength="80" value="${esc(p.judul)}" oninput="up(${i},'judul',this.value,1)"></label>
+ <label class="f">Teks tombol<input maxlength="30" value="${esc(p.tombol)}" oninput="up(${i},'tombol',this.value,1)"></label>
+ <label class="f">Link produk (https://...)<input value="${esc(p.url)}" oninput="up(${i},'url',this.value,1)"></label>
+ <label class="f">Alamat gambar (opsional)<input value="${esc(p.gambar)}" oninput="up(${i},'gambar',this.value,1)"></label>
+ <label class="f">Posisi<select onchange="up(${i},'slot',this.value)"><option value="atas" ${p.slot!=='bawah'?'selected':''}>Atas (di bawah judul)</option><option value="bawah" ${p.slot==='bawah'?'selected':''}>Bawah (akhir halaman)</option></select></label>
+ <label class="f">Mulai tayang<input type="date" value="${esc(p.mulai)}" onchange="up(${i},'mulai',this.value)"></label>
+ <label class="f">Selesai tayang<input type="date" value="${esc(p.selesai)}" onchange="up(${i},'selesai',this.value)"></label></div>
+ <label class="f" style="margin-top:12px">Deskripsi singkat<textarea maxlength="200" oninput="up(${i},'teks',this.value,1)">${esc(p.teks)}</textarea></label>
+ <div id="pv${i}"></div></div>`).join(''):'<div class="card">Belum ada promo. Klik "+ Tambah promo".</div>';
+ C.promos.forEach((_,i)=>pv(i));
+}
+function pv(i){const p=C.promos[i],e=$('pv'+i);if(!e)return;const ok=/^https?:\/\//i.test(p.url||'');
+ e.innerHTML=`<div class="pc">${/^https?:\/\//i.test(p.gambar||'')?`<img src="${esc(p.gambar)}" alt="" referrerpolicy="no-referrer">`:''}<div><span class="tag">Iklan</span><b>${esc(p.judul)||'(judul)'}</b><p>${esc(p.teks)}</p></div><span class="go">${esc(p.tombol)||'Lihat'}</span></div>${ok?'':'<p style="color:var(--wr);font-size:13px">Link harus diawali http:// atau https://</p>'}`}
+function up(i,k,v,live){C.promos[i][k]=v;if(live)pv(i)}
+function tambah(){if(C.promos.length>=10){say('Maksimal 10 promo.',1);return}C.promos.push({id:Math.random().toString(36).slice(2,10),aktif:true,slot:'atas',judul:'',teks:'',tombol:'Lihat produk',url:'',gambar:'',mulai:'',selesai:''});draw()}
+function hapus(i){C.promos.splice(i,1);draw()}
+async function simpan(){
+ const bad=C.promos.findIndex(p=>!p.judul.trim()||!/^https?:\/\//i.test(p.url||''));
+ if(bad>=0){say(`Promo ke-${bad+1}: judul dan link (http/https) wajib diisi.`,1);return}
+ try{const r=await fetch('/api/promo',{method:'PUT',headers:{Authorization:'Bearer '+PW,'Content-Type':'application/json'},body:JSON.stringify(C)});
+  const j=await r.json();if(!r.ok){say(j.error||'Gagal menyimpan',1);return}
+  C=j.config;draw();say('Tersimpan. Pengunjung akan melihat perubahan dalam sekitar satu menit.');
+ }catch(e){say('Gagal menyimpan: '+e.message,1)}
+}
+function unduh(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}));a.download='promo.json';a.click()}
+async function muat(f){if(!f)return;try{const j=JSON.parse(await f.text());C=Object.assign({v:1,tampil:true,utm:true,promos:[]},j);draw();say('File dimuat. Klik "Simpan ke server" untuk menerapkan.')}catch(e){say('File tidak valid.',1)}}
+</script></main></body></html>
