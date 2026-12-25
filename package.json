@@ -4,8 +4,7 @@
   "private": true,
   "description": "Konversi rekap Penilaian Hasil Mengaji (.docx) menjadi rapor Program Sekolah Mengaji per siswa",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "dev": "wrangler pages dev public --kv=PROMO --binding ADMIN_PASSWORD=ganti-saya"
   },
   "devDependencies": {
     "wrangler": "^4"
